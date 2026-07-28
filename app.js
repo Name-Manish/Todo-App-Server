@@ -19,7 +19,7 @@ app.use(cookieParser());
 
 app.use(
   cors({
-    origin: "http://localhost:5173", // React/Vite frontend
+    origin: "https://todo-app-gma4.onrender.com/", // React/Vite frontend
     credentials: true,
   })
 );
