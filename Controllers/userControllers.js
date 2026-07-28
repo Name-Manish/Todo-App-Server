@@ -35,7 +35,6 @@ const register = async (req, res) => {
       success: true,
       message: "User registered successfully",
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -47,7 +46,6 @@ const register = async (req, res) => {
 // Login
 const login = async (req, res) => {
   try {
-
     const { email, password } = req.body;
 
     const user = await User.findOne({ email });
@@ -69,9 +67,9 @@ const login = async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user._id,name:user.name },
+      { id: user._id, name: user.name },
       process.env.JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "7d" },
     );
 
     // Remove Password
@@ -79,10 +77,17 @@ const login = async (req, res) => {
     // delete userData.password;
 
     // Save Token in Cookie
+    // res.cookie("token", token, {
+    //   httpOnly: true,
+    //   secure: false, // true in production (HTTPS)
+    //   sameSite: "lax",
+    //   maxAge: 7 * 24 * 60 * 60 * 1000,
+    // });
+
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false, // true in production (HTTPS)
-      sameSite: "lax",
+      secure: true,
+      sameSite: "none",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -91,7 +96,6 @@ const login = async (req, res) => {
       message: "Login Successful",
       user: userData,
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -102,22 +106,20 @@ const login = async (req, res) => {
 
 // Logout
 const logout = (req, res) => {
-
   res.clearCookie("token");
 
   res.json({
     success: true,
     message: "Logged Out Successfully",
   });
-
 };
 
 // Current Logged In User
 const getProfile = async (req, res) => {
   try {
-
-    const user = await User.findById(req.user.id)
-      .select("name email createdAt");
+    const user = await User.findById(req.user.id).select(
+      "name email createdAt",
+    );
 
     if (!user) {
       return res.status(404).json({
@@ -134,14 +136,11 @@ const getProfile = async (req, res) => {
         joined: user.createdAt,
       },
     });
-
   } catch (error) {
-
     res.status(500).json({
       success: false,
       message: error.message,
     });
-
   }
 };
 
@@ -149,5 +148,5 @@ module.exports = {
   register,
   login,
   logout,
-  getProfile
+  getProfile,
 };
